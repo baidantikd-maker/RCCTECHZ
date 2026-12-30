@@ -1,0 +1,6 @@
+{
+  "name": "RccTechZ",
+  "description": "An interactive 10-second laptop reveal landing experience for RccTechZ, the student technology community at RCC Institute of Information Technology.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
