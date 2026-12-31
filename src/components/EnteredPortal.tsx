@@ -25,6 +25,8 @@ export default function EnteredPortal() {
   const hasReachedBandRef = useRef(false);
   const returningRef = useRef(false);
 
+  const [cream, setCream] = useState(false);
+
   // Entry fade-in
   useEffect(() => {
     const id = requestAnimationFrame(() => setPortalEntered(true));
@@ -316,12 +318,24 @@ export default function EnteredPortal() {
       )}
 
       {/* Hero section: prescribed flowing wave canvas behind a separate framed hero box */}
-      <header ref={heroRef} id="home" className="rcc-hero-header">
+      <header ref={heroRef} id="home" className="rcc-hero-header"
+        data-cream={cream}
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest('a, button')) setCream((c) => !c);
+        }}
+      >
         <canvas ref={canvasRef} className="rcc-hero-scene" aria-hidden="true" />
 
         <div className="rcc-hero-box">
           {/* Clipped interior backdrop so rounded corners stay crisp without clipping the </RT/> split */}
-          <div className="rcc-hero-box-bg" aria-hidden="true" />
+          <div className="rcc-hero-box-bg" aria-hidden="true">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <span key={n} className={`rcc-bubble rcc-bubble-${n}`} />
+            ))}
+          </div>
+          <button type="button" className="rcc-tone" aria-pressed={cream} onClick={() => setCream((c) => !c)}>
+            {cream ? 'Dark' : 'Light'}
+          </button>
 
           {/* Top navigation bar inside the hero box (exact 3-zone layout) */}
           <nav
@@ -335,7 +349,7 @@ export default function EnteredPortal() {
               style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
             >
               <img
-                src="/assets/rcctechz-logo.png"
+                src={cream ? '/assets/rcctechz-logo-cream.png' : '/assets/rcctechz-logo.png'}
                 alt=""
                 className="h-6 w-auto"
                 draggable={false}
@@ -403,7 +417,7 @@ export default function EnteredPortal() {
             {/* Center focal anchor: RT emblem + 3D extruded RccTechZ wordmark */}
             <div className="my-auto flex flex-col items-center justify-center py-6 sm:py-8">
               <img
-                src="/assets/rcctechz-logo.png"
+                src={cream ? '/assets/rcctechz-logo-cream.png' : '/assets/rcctechz-logo.png'}
                 alt="RccTechZ"
                 className="rcc-hero-logo select-none"
                 draggable={false}
@@ -411,7 +425,7 @@ export default function EnteredPortal() {
               <h1 className="rcc-hero-h1">
                 <div className="rcc-type3d">
                   <img
-                    src="/assets/rcctechz-wordmark-dark.png"
+                    src={cream ? '/assets/rcctechz-wordmark-light.png' : '/assets/rcctechz-wordmark-dark.png'}
                     alt="RccTechZ"
                     className="relative"
                     style={{ opacity: 0.92 }}
@@ -422,7 +436,7 @@ export default function EnteredPortal() {
                     return (
                       <img
                         key={depth}
-                        src="/assets/rcctechz-wordmark-dark.png"
+                        src={cream ? '/assets/rcctechz-wordmark-light.png' : '/assets/rcctechz-wordmark-dark.png'}
                         alt=""
                         aria-hidden="true"
                         draggable={false}
@@ -440,7 +454,13 @@ export default function EnteredPortal() {
             {/* Center-aligned editorial headline, lead copy, and </RT/> split gate */}
             <div className="flex flex-col items-center justify-center gap-5 pb-6 text-center">
               <div className="flex max-w-2xl flex-col items-center text-center">
-                <h3 className="rcc-hero-h3">Exploring tech and its fields</h3>
+                <h3 className="rcc-hero-h3">
+                  {'Exploring tech and its fields'.split(' ').map((w, i) => (
+                    <span key={i}>
+                      <span className="rcc-rise" style={{ animationDelay: `${0.3 + i * 0.12}s` }}>{w}</span>{' '}
+                    </span>
+                  ))}
+                </h3>
                 <p className="rcc-hero-lead">
                   A student community where curious people learn, build and share. Pick a field, find your team and ship something real.
                 </p>
@@ -476,7 +496,7 @@ export default function EnteredPortal() {
                     pointerEvents: rtSplitting || rtUnlocked ? 'none' : 'auto',
                   }}
                 >
-                  <span>Split &amp; scroll here</span>
+                  <span>{cream ? 'Tap the screen, split & scroll here' : 'Split & scroll here'}</span>
                   <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </button>
               </div>

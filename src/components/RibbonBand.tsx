@@ -7,13 +7,13 @@ type Pt = [number, number];
 // 1 start point + 6 cubic Bezier segments = 19 points
 // Wide upward-arching marquee ribbon inspired by the Two26 Studio scrolling band
 const BAND_PTS: Pt[] = [
-  [-260, 405],
-  [-45, 342], [58, 302], [158, 280],
-  [254, 259], [334, 246], [418, 240],
-  [466, 237], [504, 237], [546, 240],
-  [648, 248], [766, 265], [870, 290],
-  [974, 315], [1078, 348], [1162, 376],
-  [1206, 391], [1246, 404], [1286, 416],
+  [-260, 505],
+  [-180, 462], [-90, 420], [0, 385],
+  [80, 352], [170, 318], [260, 295],
+  [330, 278], [400, 266], [470, 258],
+  [540, 250], [610, 245], [680, 245],
+  [790, 245], [900, 253], [1000, 265],
+  [1100, 277], [1200, 292], [1300, 310],
 ];
 
 // Single continuous folded ribbon forming lowercase "ab" (a bowl left, tall b ascender + bowl right)
@@ -71,6 +71,10 @@ export default function RibbonBand() {
   const measureRef = useRef<SVGTextElement>(null);
   const foldLayerRef = useRef<SVGGElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const wordRef = useRef<SVGGElement>(null);
+  const restRef = useRef<SVGGElement>(null);
+  const restTextRef = useRef<SVGTextPathElement>(null);
 
   const [isCream, setIsCream] = useState(false);
 
@@ -146,6 +150,7 @@ export default function RibbonBand() {
       if (textPathRef.current) {
         const measured = measureRef.current?.getComputedTextLength() || 0;
         const unitLen = measured > 10 ? measured : fontSize * 9.8;
+        restTextRef.current?.setAttribute('startOffset', `${(-normPhase * unitLen).toFixed(1)}px`);
         textPathRef.current.setAttribute(
           'startOffset',
           `${(-normPhase * unitLen).toFixed(1)}px`
@@ -153,6 +158,17 @@ export default function RibbonBand() {
       }
       if (foldLayerRef.current) {
         foldLayerRef.current.style.opacity = foldOpacity.toFixed(3);
+      }
+      // Once "ab" has formed, move it aside and bring in the About text
+      const shift = smoothstep((w - 0.6) / 0.4);
+      // Shrink and shift "ab" to make room for "out" and "Us"
+      const k = 1 - 0.28 * shift;
+      wordRef.current?.setAttribute(
+        'transform',
+        `translate(${(-62 * shift).toFixed(1)} ${(8 * shift).toFixed(1)}) scale(${k.toFixed(3)})`
+      );
+      if (restRef.current) {
+        restRef.current.style.opacity = captionOpacity.toFixed(3);
       }
       if (captionRef.current) {
         captionRef.current.style.opacity = captionOpacity.toFixed(3);
@@ -178,7 +194,8 @@ export default function RibbonBand() {
       lastTime = now;
 
       if (!prefersReduced) {
-        const cyclesPerSec = lerp(0.22, 0.18, currentWrap);
+        const unit = measureRef.current?.getComputedTextLength() || 500;
+        const cyclesPerSec = 60 / unit;
         phase = (phase + dt * cyclesPerSec) % 1;
         currentWrap += (targetWrap - currentWrap) * Math.min(1, dt * 8.5);
         applyGeometry(currentWrap, phase);
@@ -235,12 +252,12 @@ export default function RibbonBand() {
           aria-hidden="true"
         />
 
-        <div className="relative z-10 flex w-full items-center justify-center">
+        <div ref={stageRef} className="rcc-ab-stage relative z-10 flex w-full items-center justify-center">
           <svg
             viewBox="0 0 1000 620"
             className="h-auto w-full max-w-[1360px] overflow-visible select-none"
             role="img"
-            aria-label="Interactive moving ribbon reading Code, Innovate, Repeat, wrapping into an ab monogram as you scroll"
+            aria-label="Interactive moving ribbon reading Code, Innovate, Repeat, spelling About Us as you scroll"
           >
             <defs>
               <path
@@ -266,6 +283,7 @@ export default function RibbonBand() {
               {PHRASE_UNIT}
             </text>
 
+            <g ref={wordRef}>
             {/* Soft drop shadow underneath the ribbon */}
             <path
               ref={shadowRef}
@@ -362,6 +380,15 @@ export default function RibbonBand() {
               </textPath>
             </text>
 
+            {/* "out" completes "about", with "Us" underneath, in the same ribbon */}
+            <g ref={restRef} className="pointer-events-none" style={{ opacity: 0 }} fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path id="rcc-out-us-path" stroke={bandBorder} strokeWidth="65" d="M975 300C1070 300 1070 470 975 470S880 300 975 300Z M1115 310V410C1115 490 1220 490 1220 410V310 M1320 220V420C1320 475 1355 485 1395 460 M1285 310H1375 M660 575V665C660 750 775 750 775 665V575 M945 590C905 555 845 575 855 620C865 660 950 645 950 695C950 740 875 745 845 710" />
+              <path stroke={bandFill} strokeWidth="62" d="M975 300C1070 300 1070 470 975 470S880 300 975 300Z M1115 310V410C1115 490 1220 490 1220 410V310 M1320 220V420C1320 475 1355 485 1395 460 M1285 310H1375 M660 575V665C660 750 775 750 775 665V575 M945 590C905 555 845 575 855 620C865 660 950 645 950 695C950 740 875 745 845 710" />
+              <text fontSize="19" fontWeight="800" letterSpacing="0.08em" fill="#fff" stroke="none" dominantBaseline="central" style={{ fontFamily: '"Montserrat", "Space Grotesk", sans-serif' }}>
+                <textPath ref={restTextRef} href="#rcc-out-us-path">{MARQUEE_TEXT}</textPath>
+              </text>
+            </g>
+
             {/* Pointer-events kept clean since the full band screen toggles on tap */}
             <path
               ref={hitRef}
@@ -374,6 +401,7 @@ export default function RibbonBand() {
               className="pointer-events-none"
               aria-hidden="true"
             />
+            </g>
           </svg>
         </div>
 
